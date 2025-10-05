@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Landing Page Tết Trung Thu - Lung Linh</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <!-- ===== PHẦN MỚI THÊM VÀO ===== -->
+  <div id="intro-overlay">
+    <div class="greetings-container">
+      <h1 class="main-greeting">Kính Chúc Các Bạn Một Mùa Trung Thu Vui Vẻ</h1>
+      <div class="sub-greetings">
+        <div class="greeting-wrapper"><p class="sub-greeting">🌕 Trăng sáng rực rỡ, lòng người rộn ràng</p></div>
+        <div class="greeting-wrapper"><p class="sub-greeting">Bạn còn đang ru rú ở trong nhà ư?</p></div>
+        <div class="greeting-wrapper"><p class="sub-greeting">Thôi nào, nghe lời mình nói nè!!!</p></div>
+        <div class="greeting-wrapper"><p class="sub-greeting">Ngoài kia nhiều trai xinh gái đẹp đang ham vui cùng nhau!</p></div>
+        <div class="greeting-wrapper"><p class="sub-greeting">Buông điện thoại ra và đi kiếm ghệ mau lên ế trổng mông ra rồi kìa!!!</p></div>
+      </div>
+    </div>
+  </div>
+  <!-- ================================ -->
+    <div id="app">
+      <div class="sky">
+        <!-- Vùng chứa các ngôi sao sẽ được tạo bằng JS -->
+        <div class="stars"></div>
+
+        <div class="moon"></div>
+      </div>
+      
+      <!-- Vùng chứa đèn lồng sẽ được tạo bằng JS -->
+      <div class="lantern-container"></div>
+
+      <div id="dragon-container"></div>
+    </div>
+    <script type="module" src="src/main.js"></script>
+    <!-- ===== PHẦN MỚI THÊM VÀO: MODAL ĐIỀU ƯỚC ===== -->
+    <div id="lantern-modal" class="modal-overlay">
+      <div class="modal-content">
+        <button class="modal-close-btn">&times;</button>
+        <h2>Sao vẫn còn ở đây???</h2>
+        <p>Cút đi kiếm ghệ mau lên</p>
+      </div>
+    </div>
+    <!-- =============================================== -->
+  </body>
+</html>

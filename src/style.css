@@ -1,0 +1,374 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  overflow: hidden; /* Quan trọng: ẩn mọi thứ tràn ra ngoài màn hình */
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(to bottom, #02010a, #0c1445, #2d2a7c);
+  overflow: hidden;
+}
+
+/* --- BẦU TRỜI VÀ SAO --- */
+.sky {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.stars {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background-color: white;
+  border-radius: 50%;
+  box-shadow: 0 0 5px white;
+  /* Animation lấp lánh sẽ được thêm bằng GSAP */
+}
+
+/* --- MẶT TRĂNG --- */
+.moon {
+  position: absolute;
+  top: 5%;      /* Trên cao */
+  right: 10%;   /* Lệch sang phải */
+  transform: translateX(-50%);
+  width: 150px;
+  height: 150px;
+  background-color: #f7f3e1;
+  border-radius: 50%;
+  box-shadow: 0 0 50px #f7f3e1, 0 0 100px #f7f3e1;
+}
+
+/* --- TIÊU ĐỀ --- */
+.title,
+.subtitle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  /* Ẩn đi để animation hiện ra */
+  opacity: 0;
+}
+
+.title {
+  top: 40%;
+  font-size: 4rem;
+}
+
+.subtitle {
+  top: 52%;
+  font-size: 1.5rem;
+}
+
+/* =================================== */
+/* ===== MODAL ĐIỀU ƯỚC CỦA ĐÈN LỒNG ===== */
+/* =================================== */
+
+/* Lớp phủ toàn màn hình */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.75);
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px; /* Thêm padding để modal không dính viền */
+  box-sizing: border-box;
+
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+.modal-overlay.modal-visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Phần nội dung của bảng (THIẾT KẾ LẠI HOÀN TOÀN) */
+.modal-content {
+  /* Nền tối màu, hơi trong suốt để nhìn thấy cảnh phía sau */
+  background-color: rgba(12, 20, 69, 0.9); 
+  backdrop-filter: blur(5px); /* Hiệu ứng kính mờ thời thượng */
+  
+  /* Màu chữ sáng, giống màu mặt trăng */
+  color: #f7f3e1; 
+  
+  /* Viền vàng và bo góc */
+  border: 2px solid #e3b70c;
+  border-radius: 10px;
+  
+  /* Đổ bóng vàng tạo hiệu ứng tỏa sáng */
+  box-shadow: 0 0 30px rgba(227, 183, 12, 0.5);
+  
+  /* Font chữ thư pháp đã import */
+  font-family: 'Noto Serif', serif; 
+  
+  position: relative;
+  max-width: 550px;
+  width: 100%;
+  padding: 30px 40px;
+  line-height: 1.7;
+  
+  /* Animation phóng to khi hiện ra */
+  transform: scale(0.9);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-overlay.modal-visible .modal-content {
+  transform: scale(1);
+}
+
+/* Tiêu đề của modal */
+.modal-content h2 {
+  margin-top: 0;
+  color: #ffde34; /* Màu vàng sáng hơn */
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.8rem;
+}
+
+.modal-content p {
+  font-size: 1rem;
+  text-align: center;
+}
+
+/* Nút đóng (X) */
+.modal-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 2.5rem;
+  color: #e3b70c; /* Màu vàng */
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  transition: transform 0.2s, color 0.2s;
+}
+
+.modal-close-btn:hover {
+  color: #fff;
+  transform: rotate(90deg);
+}
+
+/* --- ĐÈN LỒNG --- */
+.lantern-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Wrapper cho mỗi đèn lồng, đây là thứ sẽ được GSAP animate */
+.svg-lantern-wrapper {
+  position: absolute;
+  bottom: -300px;
+  transform-origin: center top;
+  /* Kích thước sẽ được điều khiển bởi JS thông qua scale */
+  width: 100px; /* Dựa trên viewBox (100 150) */
+  height: 150px;
+
+  pointer-events: auto; /* Ghi đè lên thuộc tính của parent */
+  cursor: pointer;  
+}
+
+/* Áp dụng hiệu ứng tỏa sáng cho toàn bộ đèn lồng */
+.Lantern-modern {
+  width: 100%;
+  height: 100%;
+  /* Hiệu ứng tỏa sáng mềm mại và đẹp mắt */
+  filter: drop-shadow(0 0 20px rgba(255, 222, 52, 0.8));
+}
+
+/* --- RỒNG UYỂN CHUYỂN --- */
+#dragon-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Style chung cho tất cả các bộ phận của rồng */
+.dragon-part {
+  position: absolute;
+  /* Kích thước và vị trí sẽ được điều khiển hoàn toàn bằng JS */
+  /* transform-origin giúp xoay mượt mà hơn */
+  transform-origin: center center; 
+  /* Thêm vầng sáng huyền ảo cho rồng */
+  filter: drop-shadow(0 0 10px rgba(173, 216, 230, 0.7));
+}
+/* Intro */
+#intro-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(2, 1, 10, 0.85);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #f7f3e1;
+  text-align: center;
+  padding: 15px; /* Thêm padding để chữ không dính sát viền màn hình */
+  box-sizing: border-box;
+}
+
+.greetings-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.main-greeting {
+  font-size: 3.5rem;
+  margin-bottom: 30px;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.sub-greetings {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  /* THAY ĐỔI 1: Chiều cao không cần thiết, nhưng có thể giúp căn chỉnh */
+  /* height: 100px;  <-- Tùy chọn, không bắt buộc */
+}
+
+/* THAY ĐỔI 2: Đặt position absolute cho từng wrapper */
+.greeting-wrapper {
+  position: absolute; /* Đây là dòng quan trọng nhất! */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%; /* Đảm bảo wrapper chiếm đủ không gian cho text */
+  /* Xóa bỏ margin vì nó không còn tác dụng với position: absolute */
+}
+
+/* THAY ĐỔI 3: Thêm cursor để người dùng biết là đang có hiệu ứng */
+.sub-greeting {
+  font-size: 2.5rem;
+  text-shadow: 0 0 15px rgba(255, 222, 52, 0.7);
+}
+
+/* --- HIỆU ỨNG SAO BĂNG --- */
+.shooting-star {
+  /* THAY ĐỔI 1: Đuôi phải mờ dần về phía sau (bên trái) */
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.8), transparent);
+  /* ... các thuộc tính khác giữ nguyên ... */
+  position: absolute;
+  z-index: 2;
+  width: 150px;
+  height: 2px;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.shooting-star::before {
+  /* ... các thuộc tính khác giữ nguyên ... */
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  background-color: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #fff, 0 0 20px #fff;
+  
+  /* THAY ĐỔI 2: Đầu sao băng phải ở phía trước (bên phải) */
+  right: 0;
+}
+
+/* =================================== */
+/* ===== RESPONSIVE CHO DI ĐỘNG ===== */
+/* =================================== */
+@media (max-width: 768px) {
+
+  #intro-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(2, 1, 10, 0.85);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #f7f3e1;
+  text-align: center;
+  padding: 15px; /* Thêm padding để chữ không dính sát viền màn hình */
+  box-sizing: border-box;
+}
+
+  /* --- INTRO LỜI CHÚC --- */
+  .main-greeting {
+    /* Tự động co giãn chữ, nhỏ nhất 1.8rem, lớn nhất 3rem */
+    font-size: clamp(1.8rem, 8vw, 3rem);
+  }
+
+  .sub-greeting {
+    /* Giảm kích thước lời chúc phụ */
+    font-size: clamp(1.5rem, 6vw, 2rem);
+  }
+
+  /* --- MẶT TRĂNG & TIÊU ĐỀ CHÍNH --- */
+  .moon {
+    width: 100px;
+    height: 100px;
+  }
+
+  .title {
+    /* Giảm kích thước tiêu đề chính sau intro */
+    font-size: clamp(2.5rem, 10vw, 3.5rem);
+  }
+
+  .subtitle {
+    font-size: clamp(1rem, 4vw, 1.2rem);
+  }
+
+.modal-content {
+    padding: 25px 20px; /* Giảm padding trên di động */
+  }
+
+  .modal-content h2 {
+    font-size: 1.5rem; /* Giảm kích thước tiêu đề */
+  }
+
+  .modal-content p {
+    font-size: 1rem; /* Giảm kích thước chữ nội dung */
+  }
+}
+
+/* QUAN TRỌNG: Đừng quên phần này để click vào đèn lồng */
+.svg-lantern-wrapper {
+  position: absolute;
+  bottom: -300px;
+  transform-origin: center top;
+  width: 100px;
+  height: 150px;
+  pointer-events: auto;
+  cursor: pointer;
+}
